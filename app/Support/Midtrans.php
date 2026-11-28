@@ -19,11 +19,18 @@ final class Midtrans
      */
     public static function hasValidSignature(array $payload): bool
     {
+        $serverKey = (string) config('services.midtrans.serverKey');
+
+        // Without a server key anyone could compute the signature, so fail closed.
+        if ($serverKey === '') {
+            return false;
+        }
+
         $expected = hash('sha512',
-            ($payload['order_id'] ?? '').
-            ($payload['status_code'] ?? '').
-            ($payload['gross_amount'] ?? '').
-            config('services.midtrans.serverKey')
+            ((string) ($payload['order_id'] ?? '')).
+            ((string) ($payload['status_code'] ?? '')).
+            ((string) ($payload['gross_amount'] ?? '')).
+            $serverKey
         );
 
         return is_string($payload['signature_key'] ?? null)

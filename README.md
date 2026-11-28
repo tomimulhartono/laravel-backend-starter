@@ -127,9 +127,12 @@ Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before seeding; otherwise a ran
 ## 🔒 Security notes
 
 - Subscription price and status are decided server-side (`SUBSCRIPTION_PRICE`), never by the client.
-- Midtrans callbacks are rejected unless the `signature_key` matches, and the status is re-fetched from Midtrans.
+- Midtrans callbacks are rejected unless the `signature_key` matches, and the status is re-fetched from Midtrans. If `MIDTRANS_SERVER_KEY` is empty, every callback is rejected (fail closed).
 - Login and register are rate limited (5/min per email + IP); the API is limited to 60/min.
+- API tokens expire after `SANCTUM_EXPIRATION` minutes (default 7 days), and `sanctum:prune-expired` runs daily through the scheduler (`php artisan schedule:work` locally, or a cron entry for `schedule:run`).
+- `roles` is not mass assignable, so register and profile updates cannot grant `ADMIN`.
 - Uploads accept only jpg, png or webp images up to 2 MB and are stored on the `public` disk.
+- `tests/Feature/ApiSecurityTest.php` covers the callback signature, role escalation, token expiry and admin-only routes. CI runs the suite plus `composer audit` and `npm audit`.
 
 ## 📁 Project structure
 
